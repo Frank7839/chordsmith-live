@@ -431,7 +431,7 @@ function renderChartHTML(song,shift,secAttrs){
       return `<div class="cl ${cls}">${segs.map(s=>`<span class="sg"><span class="ch">${s.ch?esc(showChord(s.ch,ctx)):''}</span><span class="ly">${esc(s.tx||(s.ch?' ':''))}</span></span>`).join('')}</div>`;
     }).join('');
     const cue=sec.cue?`<span class="cuetag">→ ${esc(clipText(sec.cue))}</span>`:'';
-    return `<div class="csec" id="cs${i}" data-i="${i}"${secAttrs?secAttrs(i):''}><h3>${esc(sec.label||sec.name)} <small>${sec.bars} bars</small>${cue}</h3>${lines||'<div class="hint">(no chart)</div>'}</div>`;
+    return `<div class="csec" id="cs${i}" data-i="${i}"${secAttrs?secAttrs(i):''}><h3>${esc(sec.label||sec.name)} <small>${+sec.bars||0} bars</small>${cue}</h3>${lines||'<div class="hint">(no chart)</div>'}</div>`;
   }).join('');
 }
 
@@ -641,7 +641,7 @@ function renderSets(){
   st.items.forEach((it,i)=>{
     const s=songById(it.songId); if(!s) return;
     const el=document.createElement('div'); el.className='item';
-    el.innerHTML=`<span class="num">${i+1}</span><div class="grow"><b>${esc(s.title)}</b><small>written in ${keyName(s.root,s.minor)} · ${s.bpm} BPM</small></div>
+    el.innerHTML=`<span class="num">${i+1}</span><div class="grow"><b>${esc(s.title)}</b><small>written in ${keyName(s.root,s.minor)} · ${+s.bpm||0} BPM</small></div>
       <span class="keyshift"><button type="button" data-a="kd" aria-label="Key down">−</button><output>${keyName(s.root+it.shift,s.minor)}</output><button type="button" data-a="ku" aria-label="Key up">+</button></span>
       <button class="btn sm" data-a="up" type="button" ${i?'':'disabled'} aria-label="Move up">↑</button><button class="btn sm danger" data-a="rm" type="button" aria-label="Remove">×</button>`;
     el.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{
@@ -945,8 +945,8 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 /* ---------- band room: phones talk directly to the leader (PeerJS, no accounts) ---------- */
 const PREFIX='chordsmith-live-room-';
 const LIBS={
-  peer:['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'],
-  qr:['https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','https://unpkg.com/qrcode-generator@1.4.4/qrcode.js']
+  peer:['lib/peerjs-1.5.4.min.js'],
+  qr:['lib/qrcode-generator-1.4.4.js']
 };
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.async=true; s.onload=res; s.onerror=()=>{ s.remove(); rej(); }; document.head.appendChild(s); }); }
 async function loadLib(kind,test){ if(test()) return true; for(const u of LIBS[kind]){ try{ await loadScript(u); if(test()) return true; }catch(e){} } return false; }
